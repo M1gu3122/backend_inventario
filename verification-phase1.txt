@@ -1,0 +1,134 @@
+Phase-one backend verification - 2026-11-22
+
+Worktree: C:/Users/mglmo/orca/workspaces/INVENTARIO_IT/phase1-backend-opencode
+Branch: M1gu3122/phase1-backend-opencode
+Verified starting HEAD: 70974d7605843e6544e2aadb044d1cd91c1c942b
+Existing commits 0d50c46 and 70974d7 preserved; no history rewrite.
+Python: C:/Users/mglmo/orca/workspaces/INVENTARIO_IT/opencode-backend/backend/.venv/Scripts/python.exe
+Python 3.12.10, pytest 9.2.0, Ruff 0.17.5.
+
+Final results
+- Full backend suite: 269 passed, 0 failed, 0 errors, 0 skipped, in 282.70 seconds.
+- Combined line/branch coverage: 89.58%; unchanged required minimum: 70%.
+- Ruff: All checks passed (exit 0).
+- git diff --check: exit 0.
+- Alembic: 0007_lic_asig_ts (head); the database version and PostgreSQL 16 are
+  independently asserted by test_head_0007_license_privileges_and_openapi.
+- Both empty and incremental migration cases now assert the actual 0007 head,
+  preserving the existing data, check constraints and privilege assertions.
+
+Fixes
+- Declared python-multipart==0.0.34 and installed only that missing runtime
+  dependency in the approved venv from pip's cached wheel, as coordinator authorized.
+- A license assignment whose body ID differs from the path ID now returns a
+  structured validation problem (422), rather than raising an uncaught ValueError.
+- Fixed Ruff findings without relaxing lint rules, coverage settings or test selection.
+- Regenerated openapi.json; full-suite exact snapshot tests pass.
+
+Focused regression evidence (16 additional cases)
+- CSV dry-run has no writes; confirmation revalidates changed category state.
+- Mixed valid/invalid rows report their source row and cannot partially import.
+- A late normalized-serial uniqueness error rolls back assets, counters and audit;
+  a subsequent valid import starts at TI-VER-00001.
+- Empty, header-only and missing-column CSV inputs return 422 problem responses.
+- Existing CSV tests retain explicit overwrite confirmation and successful updates.
+- A fully used license rejects extra seats and reduction below committed usage;
+  rejected updates do not partially change other license fields.
+- Repeated release returns 409, empty release reason returns 422, and exactly one
+  release audit event retains the actor and number of released seats.
+- Reassignment after release creates a new assignment; history remains queryable.
+- Concurrent transactions competing for the final seats yield one success and one
+  conflict, with one assignment audit event and no overbooking.
+- Returning assigned hardware preserves the active license and emits no release audit.
+- Four-role matrix: Admin/Auditor read all parameterless audit/report endpoints;
+  Encargado/Tecnico receive 403 there. Only Encargado can submit CSV imports.
+- Only Encargado/Tecnico may assign license seats; Admin/Auditor receive 403.
+  Existing CRUD tests verify only Encargado may create/update license definitions;
+  assignment and release use the same movimientos:registrar dependency.
+- Database app-role license privileges allow SELECT/INSERT/UPDATE and deny
+  DELETE/TRUNCATE; assignment timestamps introduced in 0007 are non-nullable.
+- OpenAPI assertions verify authenticated CSV/license/audit operations, 422
+  responses, multipart confirmation, and license/import input/output schemas.
+
+Exact final commands (PowerShell; cwd is this worktree's backend directory)
+
+$allowed = @('TEST_DATABASE_URL','TEST_MIGRATION_DATABASE_URL','TEST_ALLOW_RESET_DATABASE','TEST_SUPER_URL')
+foreach ($line in Get-Content -LiteralPath 'C:/Users/mglmo/AppData/Local/InventarioIT/test_cluster.env') {
+    if ($line -match '^([^#=]+)=(.*)$' -and $Matches[1].Trim() -in $allowed) {
+        [Environment]::SetEnvironmentVariable($Matches[1].Trim(), $Matches[2].Trim().Trim('"').Trim("'"), 'Process')
+    }
+}
+foreach ($name in $allowed) {
+    if (-not [Environment]::GetEnvironmentVariable($name)) {
+        throw "Missing approved test setting: $name"
+    }
+}
+& 'C:/Users/mglmo/orca/workspaces/INVENTARIO_IT/opencode-backend/backend/.venv/Scripts/python.exe' -m pytest --tb=short --cov-report=term-missing --cov-report=json:coverage.json
+& 'C:/Users/mglmo/orca/workspaces/INVENTARIO_IT/opencode-backend/backend/.venv/Scripts/python.exe' -m ruff check .
+& 'C:/Users/mglmo/orca/workspaces/INVENTARIO_IT/opencode-backend/backend/.venv/Scripts/python.exe' -m alembic heads
+git diff --check
+
+Dependency restoration command:
+& 'C:/Users/mglmo/orca/workspaces/INVENTARIO_IT/opencode-backend/backend/.venv/Scripts/python.exe' -m pip install --disable-pip-version-check --no-deps python-multipart==0.0.34
+Result: Using cached python_multipart-0.0.34-py3-none-any.whl; Successfully installed.
+
+Only the four allowlisted test settings were loaded from test_cluster.env; their
+values were never printed. Tests used the approved PostgreSQL 16 loopback cluster,
+including the suite's existing disposable migration databases on that same cluster.
+No Docker, volumes, application integrations, deploy, push or frontend changes.
+An initial run in the incomplete venv failed on the missing multipart dependency;
+that run is not counted as verification evidence. The final run above is complete.
+
+Changed files
+- backend/app/core/constants.py
+- backend/app/main.py
+- backend/app/models/licencia.py
+- backend/app/repositories/licencia_repo.py
+- backend/app/routers/auditoria.py
+- backend/app/routers/importacion.py
+- backend/app/routers/licencias.py
+- backend/app/schemas/importacion.py
+- backend/app/schemas/licencia.py
+- backend/app/services/importacion_service.py
+- backend/app/services/licencia_service.py
+- backend/openapi.json
+- backend/requirements.txt
+- backend/tests/test_auditoria_reportes.py
+- backend/tests/test_importacion.py
+- backend/tests/test_licencias.py
+- backend/tests/test_phase1_verification.py
+- backend/tests/test_propuestas_migracion.py
+- backend/verification-phase1.txt
+
+Coverage totals from the final JSON artifact
+{
+  "covered_lines": 3520,
+  "num_statements": 3798,
+  "percent_covered": 89.57503320053121,
+  "percent_covered_display": "90",
+  "missing_lines": 278,
+  "excluded_lines": 6,
+  "percent_statements_covered": 92.68035808320168,
+  "percent_statements_covered_display": "93",
+  "num_branches": 720,
+  "num_partial_branches": 145,
+  "covered_branches": 527,
+  "missing_branches": 193,
+  "percent_branches_covered": 73.19444444444444,
+  "percent_branches_covered_display": "73"
+}
+
+Verified audit/report OpenAPI paths
+/api/v1/auditoria/logs
+/api/v1/auditoria/acciones
+/api/v1/auditoria/reportes/kpis
+/api/v1/auditoria/reportes/inventario
+/api/v1/auditoria/reportes/activos-por-responsable
+/api/v1/auditoria/reportes/historial-activo/{activo_id}
+/api/v1/auditoria/reportes/licencias
+/api/v1/auditoria/reportes/mantenimientos
+/api/v1/auditoria/reportes/propuestas
+/api/v1/auditoria/notificaciones
+
+New commit SHA is reported separately after committing this verified tree.
+Remaining work for this dispatch: none.

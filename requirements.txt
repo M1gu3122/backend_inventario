@@ -1,0 +1,14 @@
+# Dependencias de ejecucion del backend de INVENTARIO_IT (fase 0).
+# Versiones comprobadas en PyPI el 2026-11-15 (ver README y docs/ACUERDOS-IMPLEMENTACION.md).
+fastapi==0.163.1
+starlette==1.10.0
+uvicorn==0.54.0
+sqlalchemy==2.1.8
+psycopg[binary]==3.3.9
+alembic==1.20.1
+pydantic==2.14.3
+pydantic-settings==2.16.3
+PyJWT==2.15.1
+pwdlib[argon2]==0.4.2
+python-multipart==0.0.34
+httpx==0.28.1
